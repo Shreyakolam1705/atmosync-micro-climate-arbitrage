@@ -44,3 +44,28 @@ models:
       - name: secondary_market_price
         data_tests:
           - not_null
+
+  - name: spoilage_arbitrage
+    description: "Rule-based spoilage risk and potential arbitrage indicators"
+    columns:
+      - name: container_id
+        data_tests:
+          - not_null
+
+      - name: reading_timestamp
+        data_tests:
+          - not_null
+
+      - name: spoilage_risk
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['LOW', 'MEDIUM', 'HIGH']
+
+      - name: arbitrage_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['POTENTIAL_ARBITRAGE', 'NO_OPPORTUNITY']
