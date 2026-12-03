@@ -65,3 +65,14 @@ FROM ATMOSYNC.RAW.RAW_EVENTS
 - Superset runs in Docker and is connected to Snowflake (read-only).
 - Dashboard Container overview has 4 charts and a container filter.
 - Next: arbitrage dashboard (after the dbt spoilage_arbitrage model), alerts.
+
+
+## Troubleshooting: "Can't load plugin: sqlalchemy.dialects:snowflake"
+
+Cause: the Snowflake driver was installed in the system Python, but Superset runs from /app/.venv.
+
+Fix (run as root, then restart):
+docker exec -u root atmosync-superset pip install --default-timeout=120 --retries 5 --target /app/.venv/lib/python3.10/site-packages snowflake-sqlalchemy
+docker restart atmosync-superset
+
+Test: docker exec atmosync-superset /app/.venv/bin/python -c "from sqlalchemy import create_engine; create_engine('snowflake://user:pass@account/'); print('OK')"
