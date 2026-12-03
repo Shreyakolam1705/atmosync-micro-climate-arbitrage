@@ -300,3 +300,27 @@ The reliability tests confirmed that Kafka remained accessible after restart, th
 
 **Note:** The duplicate check verifies uniqueness of tracked Kafka offsets. It does not establish complete exactly-once delivery or remove duplicates from historical records.
 
+
+### 6. Loader Restart and Fresh Message Recovery Test
+
+- Stopped the Kafka producer and Snowflake loader.
+- Restarted the Snowflake loader.
+- Verified that the loader reconnected to Kafka.
+- Checked the Kafka consumer group offsets.
+- Confirmed that all three partitions had zero consumer lag.
+- Started the producer again and generated fresh sensor messages.
+- Verified that new messages were inserted into Snowflake.
+
+Final verification:
+
+| Metric | Result |
+|---|---:|
+| Total Snowflake records | 21,912 |
+| Tracked Kafka messages | 1,630 |
+| Tracked Kafka offsets | 1,630 |
+| Duplicate tracked offsets | 0 |
+| Consumer lag | 0 |
+
+**Result:** PASS.
+
+Note: This test confirms successful loader restart, continued ingestion, and uniqueness of tracked Kafka offsets. It does not prove exactly-once delivery or crash-window recovery without data loss.
