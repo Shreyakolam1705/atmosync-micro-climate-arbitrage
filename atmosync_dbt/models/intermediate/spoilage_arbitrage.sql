@@ -1,3 +1,4 @@
+
 WITH iot_pricing AS (
 
     SELECT *
@@ -93,6 +94,7 @@ SELECT
 
     origin_price,
     secondary_market_price,
+    secondary_market_name,
     market_price_uplift_pct,
     distance_to_market_km,
     currency,
