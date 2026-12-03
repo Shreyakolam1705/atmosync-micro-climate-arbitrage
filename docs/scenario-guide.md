@@ -258,3 +258,45 @@ AtmoSync currently uses simulated sensor data, mock commodity prices and configu
 
 
 
+## Reliability Testing
+
+The AtmoSync pipeline was tested to verify Kafka availability, message ingestion, and duplicate handling.
+
+### 1. Kafka Restart Persistence Test
+- Restarted the Kafka container.
+- Verified that the `container-telemetry` topic was still available.
+- Confirmed that the topic had 3 partitions.
+- Result: PASS.
+
+### 2. Kafka Producer Test
+- Started the Python Kafka producer.
+- Verified that sensor readings from all 10 avocado containers were sent to Kafka.
+- Result: PASS.
+
+### 3. Snowflake Loader Test
+- Started `kafka_to_snowflake.py`.
+- Verified that Kafka messages were consumed and inserted into Snowflake.
+- Result: PASS.
+
+### 4. Kafka Metadata Tracking
+The loader stores Kafka topic, partition, and offset information with each newly tracked message.
+
+Snowflake verification results:
+
+| Metric | Verified Count |
+|---|---:|
+| Total records | 21,312 |
+| Tracked messages | 1,030 |
+| Tracked offsets | 1,030 |
+
+### 5. Duplicate Metadata Check
+- Grouped tracked records by Kafka topic, partition, and offset.
+- Checked for repeated Kafka message identifiers.
+- The query returned no duplicate groups.
+- Result: PASS.
+
+### Conclusion
+The reliability tests confirmed that Kafka remained accessible after restart, the producer sent messages successfully, and the Snowflake loader stored messages with Kafka metadata.
+
+**Note:** The duplicate check verifies uniqueness of tracked Kafka offsets. It does not establish complete exactly-once delivery or remove duplicates from historical records.
+
