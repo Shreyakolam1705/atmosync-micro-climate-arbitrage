@@ -1,0 +1,40 @@
+
+version: 2
+
+models:
+  - name: int_iot_pricing
+    description: "Combines IoT sensor readings with the latest available commodity pricing information."
+
+  - name: latest_container_status
+    description: "Provides the latest sensor reading and risk status for each container."
+    columns:
+      - name: container_id
+        description: "Unique identifier for the shipping container."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: demo_spoilage_scenarios
+    description: "Uses controlled demo inputs to demonstrate HIGH, MEDIUM and LOW spoilage risk."
+    columns:
+      - name: container_id
+        description: "Unique container identifier used in the demo scenario."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: spoilage_risk
+        description: "Demo spoilage risk category."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['HIGH', 'MEDIUM', 'LOW']
+
+      - name: arbitrage_status
+        description: "Indicates whether the demo scenario has a potential arbitrage opportunity."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['POTENTIAL_ARBITRAGE', 'NO_OPPORTUNITY']
