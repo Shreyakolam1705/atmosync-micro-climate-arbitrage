@@ -28,6 +28,7 @@ joined_data AS (
         p.price_timestamp,
         p.origin_price,
         p.secondary_market_price,
+        p.secondary_market_name,
         p.distance_to_market_km,
         p.currency,
         p.price_unit,
