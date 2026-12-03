@@ -1,0 +1,25 @@
+
+services:
+  producer:
+    build:
+      context: ./simulator
+    container_name: atmosync-producer
+    command: ["python", "kafka_producer.py"]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: host.docker.internal:9092
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  snowflake-loader:
+    build:
+      context: ./simulator
+    container_name: atmosync-snowflake-loader
+    command: ["python", "kafka_to_snowflake.py"]
+    env_file:
+      - .env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: host.docker.internal:9092
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
