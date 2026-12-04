@@ -68,9 +68,9 @@ def main():
             f"*Container:* {cid}\n"
             f"*Commodity:* {commodity}\n"
             f"*Spoilage risk:* {risk}\n"
-            f"*Remaining shelf life (days):* {shelf}\n"
+            f"*Remaining shelf life (days):* {float(shelf):.1f}\n"
             f"*Recommended reroute market:* {market}\n"
-            f"*Price uplift (%):* {uplift}\n"
+            f"*Price uplift (%):* {float(uplift):.1f}\n"
             "_Simulated demo data_"
         )
         resp = requests.post(webhook, json={"text": text}, timeout=15)
