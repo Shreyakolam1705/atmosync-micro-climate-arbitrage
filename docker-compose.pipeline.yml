@@ -6,9 +6,7 @@ services:
     container_name: atmosync-producer
     command: ["python", "kafka_producer.py"]
     environment:
-      KAFKA_BOOTSTRAP_SERVERS: host.docker.internal:9092
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      KAFKA_BOOTSTRAP_SERVERS: atmosync-kafka:29092
     restart: unless-stopped
 
   snowflake-loader:
@@ -19,7 +17,10 @@ services:
     env_file:
       - .env
     environment:
-      KAFKA_BOOTSTRAP_SERVERS: host.docker.internal:9092
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      KAFKA_BOOTSTRAP_SERVERS: atmosync-kafka:29092
     restart: unless-stopped
+
+networks:
+  default:
+    external: true
+    name: atmosync1_default
