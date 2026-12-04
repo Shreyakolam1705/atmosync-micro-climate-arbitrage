@@ -70,3 +70,29 @@ Details: docs/architecture.md
 - Superset setup guide and updated architecture document.
 - Pipeline automation and reliability work by Prakash (Docker pipeline, scheduled dbt run, batch-size benchmark).
 - Full end-to-end demo, final report, presentation and submission.
+
+## 6. Key Results and Insights
+- The pipeline moves sensor data from the simulator to Snowflake through Kafka without lag (100,000 records, 5,392 records per second).
+- The spoilage_arbitrage view marks containers as HIGH, MEDIUM or LOW spoilage risk from temperature, shelf life and time in transit.
+- 10 containers currently show a potential arbitrage opportunity.
+- The recommended reroute destination for avocados is the secondary market in Pune, about 297.77 km away.
+- Two scenarios show the effect of temperature: a steady drift (CNT-002) and a spike with recovery (CNT-005).
+- The Recommended Reroute Destinations table shows one row per container, so a trader sees the risk, the destination, the distance and the price uplift in one place.
+- Slack alerts tell the trader about each at-risk container once, without repeating the message.
+- Limit: most containers show 0 days of remaining shelf life, so a scenario with more remaining shelf life is still needed to show all three risk levels clearly in the demo.
+
+## 7. Dashboards and Screenshots
+- Container overview dashboard (temperature, humidity, vibration, raw events, locations map): docs/superset-container-overview.png and docs/superset-dashboard-with-map.png
+- Arbitrage dashboard, Recommended Reroute Destinations table: docs/reroute-table-proof.png
+- Superset roles: docs/superset-roles.png
+- Superset to Snowflake connection: docs/superset-snowflake-proof.png
+- Slack alert in #atmosync-alerts: docs/slack-alert-proof.png
+- Both dashboards are Published. Setup steps: docs/superset-setup-guide.md
+
+## 8. Testing and Validation
+- Kafka load test: docs/load-test-results.md (lag 0 on 3 partitions).
+- dbt tests: 15 passed in Week 3.
+- Data quality check: 1 NULL container_id row found and documented (docs/data-quality-notes.md).
+- Week 2 test plan: docs/week-2-test-plan.md
+- Arbitrage test plan: docs/arbitrage-test-plan.md (9 test cases, including Slack alerts and no repeat alerts).
+- Dashboard checks: all charts load and the filters update the charts.
