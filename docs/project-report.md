@@ -96,3 +96,30 @@ Details: docs/architecture.md
 - Week 2 test plan: docs/week-2-test-plan.md
 - Arbitrage test plan: docs/arbitrage-test-plan.md (9 test cases, including Slack alerts and no repeat alerts).
 - Dashboard checks: all charts load and the filters update the charts.
+
+## 9. Challenges and Solutions
+- Team change: Aditya said on 17 Nov that he would not continue, and Amarnath left the project. The mentor advised the team to continue with the responsive members. Prakash took over the Snowflake and dbt work, and the Team Lead took over Apache Superset and the Slack alerts. The Work Distribution document (docs/work-distribution.md) records the new split.
+- Superset and Snowflake driver: the Snowflake driver was added inside the running Docker container, so the container must not be deleted or rebuilt.
+- Timeout errors: dashboard charts sometimes time out when the Snowflake warehouse is asleep. Fix: wait 2 minutes, reload, or run a small query in SQL Lab to wake the warehouse.
+- Repeated rows: the spoilage_arbitrage view has one row per reading, so tables repeated containers. Fix: group by container in Superset and filter out rows without a market.
+- Data quality: 1 row has a NULL container_id. It is documented and does not affect the arbitrage results.
+- Secrets: the repository is public, so passwords, the Slack webhook and .env are kept out of GitHub.
+
+## 10. Conclusion and Future Work
+Conclusion: AtmoSync shows a full data pipeline from a Python simulator to Kafka, Snowflake, dbt, Superset and Slack. It finds containers at risk of spoilage and recommends rerouting them to a closer market, so a trader can act before the goods lose value.
+
+Future work:
+- Use real IoT sensor data instead of simulated data.
+- Add more commodities and more secondary markets.
+- Add more scenarios so all spoilage risk levels (HIGH, MEDIUM, LOW) show clearly.
+- Add a one-row-per-container view in dbt for faster dashboards.
+- Add a full route chart from origin to destination.
+
+## 11. References and Links
+- GitHub repository: https://github.com/Shreyakolam1705/atmosync-micro-climate-arbitrage
+- Architecture: docs/architecture.md
+- Data schema: docs/data-schema.md
+- Weekly reports: docs/weekly-reports/
+- Daily reports: docs/daily-reports/
+- Superset setup guide: docs/superset-setup-guide.md
+- Test plans: docs/week-2-test-plan.md, docs/arbitrage-test-plan.md
