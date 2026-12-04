@@ -1,9 +1,30 @@
-
 version: 2
 
 models:
   - name: int_iot_pricing
     description: "Combines IoT sensor readings with the latest available commodity pricing information."
+
+  - name: spoilage_arbitrage
+    description: "Calculates container spoilage risk, estimated remaining shelf life and potential arbitrage opportunities using IoT readings and commodity pricing data."
+    columns:
+      - name: container_id
+        data_tests:
+          - not_null
+      - name: reading_timestamp
+        data_tests:
+          - not_null
+      - name: spoilage_risk
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['LOW', 'MEDIUM', 'HIGH']
+      - name: arbitrage_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['POTENTIAL_ARBITRAGE', 'NO_OPPORTUNITY']
 
   - name: latest_container_status
     description: "Provides the latest sensor reading and risk status for each container."
