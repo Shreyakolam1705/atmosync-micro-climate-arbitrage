@@ -26,3 +26,6 @@ Check that the Week 2 pipeline (Kafka, Snowflake, dbt staging) and the first Sup
 - docs/superset-container-overview.png
 - docs/superset-dashboard-with-map.png
 - docs/superset-snowflake-proof.png
+
+## Decision: container routes
+The Container overview dashboard shows container positions on a locations map (latitude and longitude from the sensor readings). The destination market (Pune) and the distance to it are shown in the Recommended Reroute Destinations table on the Arbitrage dashboard. Together these cover the origin-to-destination view, so no separate route chart is built.
