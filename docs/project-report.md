@@ -29,3 +29,44 @@ Python IoT simulator -> Apache Kafka -> Snowflake RAW table -> dbt (staging, spo
 - Security: passwords and the Slack webhook are kept in a local .env file that is not in GitHub.
 
 Details: docs/architecture.md
+
+
+## 4. Data Description
+- Source: a Python IoT simulator (mock data, no real sensors).
+- Kafka topic: container-telemetry.
+- Containers: 10 avocado containers (CNT-001 to CNT-010).
+- Sensor fields: container ID, timestamp, temperature, humidity, vibration, latitude and longitude.
+- Raw table: ATMOSYNC.RAW.RAW_EVENTS (about 55.7k events shown on the dashboard).
+- Cleaned view: stg_iot_readings (20,280 rows).
+- Commodity pricing data: origin price, secondary market price, secondary market name (Pune), distance in km, currency and price unit.
+- Shelf-life table: shelf life in days and temperature threshold for each commodity.
+- Data quality: 1 row has a NULL container_id. It is documented in docs/data-quality-notes.md.
+- Schema details: docs/data-schema.md
+
+## 5. Implementation by Week
+
+### Week 1: Ingestion and BI foundations
+- Repository, team channel, GitHub Issues, milestones, PR template and architecture document.
+- Python simulator, Kafka topic, Kafka-to-Snowflake consumer, Snowflake RAW table and roles.
+- Apache Superset deployed in Docker and connected to Snowflake with a read-only role.
+- Integration test (simulator -> Kafka -> Snowflake) and Week 1 report.
+
+### Week 2: ELT pipeline and initial dashboards
+- dbt staging models and commodity pricing data.
+- Kafka load test: 100,000 records, 5,392 records per second, lag 0.
+- Container overview dashboard: temperature, humidity, vibration, raw events count, locations map and Container filter.
+- Data quality note, Work Distribution document, Week 2 test plan and Mid Review (completed 30 Nov).
+
+### Week 3: Spoilage arbitrage analytics
+- Scenarios: temperature drift (CNT-002) and spike and recovery (CNT-005).
+- Shelf-life table and the spoilage_arbitrage dbt view (remaining shelf life, spoilage risk, distance, price uplift, arbitrage status).
+- 15 dbt tests passed.
+- Arbitrage dashboard: containers with arbitrage opportunity (10), at-risk table, spoilage risk by container count, average price uplift, Recommended Reroute Destinations table, and filters.
+- Arbitrage test plan and Week 3 report.
+
+### Week 4: Automation, alerts and final polish
+- Slack alert script (alerts/send_alerts.py): one message per at-risk container, no repeat alerts.
+- Both dashboards published.
+- Superset setup guide and updated architecture document.
+- Pipeline automation and reliability work by Prakash (Docker pipeline, scheduled dbt run, batch-size benchmark).
+- Full end-to-end demo, final report, presentation and submission.
