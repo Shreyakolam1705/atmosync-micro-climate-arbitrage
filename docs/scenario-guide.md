@@ -254,6 +254,34 @@ The one invalid older record is excluded by the dbt staging model.
 
 These figures represent Snowflake ingestion verification, not Kafka tracked-message or offset totals.
 
+
+### Live Snowflake Verification Query
+
+The following SQL query can be used during the final demo to verify the current telemetry record count and data quality.
+
+```sql
+SELECT
+    COUNT(*) AS TOTAL_RECORDS,
+    COUNT_IF(
+        RAW_PAYLOAD:container_id IS NOT NULL
+        AND RAW_PAYLOAD:commodity IS NOT NULL
+        AND RAW_PAYLOAD:timestamp IS NOT NULL
+        AND RAW_PAYLOAD:temperature IS NOT NULL
+        AND RAW_PAYLOAD:humidity IS NOT NULL
+    ) AS VALID_READINGS,
+    COUNT_IF(
+        RAW_PAYLOAD:container_id IS NULL
+        OR RAW_PAYLOAD:commodity IS NULL
+        OR RAW_PAYLOAD:timestamp IS NULL
+        OR RAW_PAYLOAD:temperature IS NULL
+        OR RAW_PAYLOAD:humidity IS NULL
+    ) AS INVALID_READINGS
+FROM ATMOSYNC.RAW.RAW_EVENTS;
+```
+
+The query provides a live snapshot of the RAW_EVENTS table. Results may change as new Kafka messages are ingested.
+
+
 ## 8. Final Reliability Conclusion
 
 The reliability tests confirmed:
