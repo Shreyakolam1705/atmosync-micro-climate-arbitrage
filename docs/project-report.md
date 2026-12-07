@@ -74,13 +74,12 @@ Details: docs/architecture.md
 ## 6. Key Results and Insights
 - The pipeline moves sensor data from the simulator to Snowflake through Kafka without lag (100,000 records, 5,392 records per second).
 - The spoilage_arbitrage view marks containers as HIGH, MEDIUM or LOW spoilage risk from temperature, shelf life and time in transit.
-- 10 containers currently show a potential arbitrage opportunity.
+- 4 containers (CNT-001 to CNT-004) show a potential arbitrage opportunity: 2 HIGH and 2 MEDIUM.
 - The recommended reroute destination for avocados is the secondary market in Pune, about 297.77 km away.
 - Two scenarios show the effect of temperature: a steady drift (CNT-002) and a spike with recovery (CNT-005).
 - The Recommended Reroute Destinations table shows one row per container, so a trader sees the risk, the destination, the distance and the price uplift in one place.
 - Slack alerts tell the trader about each at-risk container once, without repeating the message.
-- Limit: most containers show 0 days of remaining shelf life, so a scenario with more remaining shelf life is still needed to show all three risk levels clearly in the demo.
-
+- The Arbitrage dashboard now reads the dbt demo model ATMOSYNC.RAW.DEMO_SPOILAGE_SCENARIOS. It shows 2 HIGH, 2 MEDIUM and 6 LOW containers, all with positive remaining shelf life. Price uplift is calculated in Superset as (secondary price - origin price) / origin price x 100 and shows 42.4 percent. The Container overview dashboard stays on live sensor data.
 ## 7. Dashboards and Screenshots
 - Container overview dashboard (temperature, humidity, vibration, raw events, locations map): docs/superset-container-overview.png and docs/superset-dashboard-with-map.png
 - Arbitrage dashboard, Recommended Reroute Destinations table: docs/reroute-table-proof.png
