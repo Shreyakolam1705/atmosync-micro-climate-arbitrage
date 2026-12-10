@@ -161,3 +161,25 @@ Further analytics transformations and dashboard development can be extended in s
 4. The loader inserts raw telemetry into ATMOSYNC.RAW.RAW_EVENTS.
 5. dbt checks source availability and freshness.
 6. The stored telemetry can be used for downstream analytics and visualization.
+
+## Update: Week 3 and Week 4 (BI and Alerts)
+
+### Spoilage arbitrage layer
+- dbt view spoilage_arbitrage (ATMOSYNC.RAW) joins sensor readings, shelf-life data and commodity prices.
+- It calculates remaining shelf life, spoilage risk (HIGH, MEDIUM, LOW), distance to the secondary market, price uplift and ARBITRAGE_STATUS.
+- Secondary market for avocado: Pune.
+
+### BI layer (Apache Superset)
+- Superset runs in Docker (container atmosync-superset, port 8088).
+- It reads Snowflake with the read-only role ATMOSYNC_BI_READONLY.
+- Dashboard 1, Container overview: temperature, humidity, vibration, raw events count, locations map, Container filter.
+- Dashboard 2, Arbitrage: containers with arbitrage opportunity, at-risk table, spoilage risk by container count, average price uplift, Recommended Reroute Destinations table, filters.
+- Both dashboards are Published.
+
+### Alert layer (Slack)
+- alerts/send_alerts.py reads rows with ARBITRAGE_STATUS = POTENTIAL_ARBITRAGE, takes the latest reading per container, and posts to Slack channel #atmosync-alerts through an Incoming Webhook.
+- A local memory file stops repeat alerts for the same container.
+- The webhook link and passwords are kept in .env, which is not in GitHub.
+
+### Updated data flow
+Python simulator -> Kafka -> Snowflake RAW -> dbt (staging, spoilage and arbitrage models) -> Superset dashboards and Slack alerts.
