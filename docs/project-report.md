@@ -82,7 +82,7 @@ Details: docs/architecture.md
 - The Arbitrage dashboard now reads the dbt demo model ATMOSYNC.RAW.DEMO_SPOILAGE_SCENARIOS. It shows 2 HIGH, 2 MEDIUM and 6 LOW containers, all with positive remaining shelf life. Price uplift is calculated in Superset as (secondary price - origin price) / origin price x 100 and shows 42.4 percent. The Container overview dashboard stays on live sensor data.
 ## 7. Dashboards and Screenshots
 - Container overview dashboard (temperature, humidity, vibration, raw events, locations map): docs/superset-container-overview.png and docs/superset-dashboard-with-map.png
-- Arbitrage dashboard, Recommended Reroute Destinations table: docs/reroute-table-proof.png
+- Arbitrage dashboard: docs/superset-arbitrage-final.png. Recommended Reroute Destinations  table: docs/reroute-table-final.png
 - Superset roles: docs/superset-roles.png
 - Superset to Snowflake connection: docs/superset-snowflake-proof.png
 - Slack alert in #atmosync-alerts: docs/slack-alert-proof.png
