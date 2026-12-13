@@ -1,3 +1,46 @@
+# AtmoSync Architecture
+
+## 1. Pipeline flow
+
+Python IoT simulator -> Kafka (topic: container-telemetry) -> Snowflake RAW table -> dbt (staging, spoilage and arbitrage models) -> Apache Superset dashboards and Slack/email alerts
+
+## 2. Who owns each part
+
+| Stage | Tool | Owner | Branch |
+|---|---|---|---|
+| IoT simulator | Python | Prakash Naik | prakash |
+| Streaming | Apache Kafka | Prakash Naik | prakash |
+| Raw storage | Snowflake | Amarnath | amar |
+| Transformation | dbt Core (SQL) | Amarnath | amar |
+| Dashboards and alerts | Apache Superset | Aditya Kumar | Aditya |
+| Integration, docs, PR merges | GitHub | Shreya Kolam (Team Lead) | shreya |
+
+## 3. Shared schema
+
+Kafka topic: `container-telemetry`
+Containers: CNT-001 to CNT-010
+Timestamps: UTC
+
+| Field | Meaning | Unit / format |
+|---|---|---|
+| container_id | Container name | CNT-001 to CNT-010 |
+| commodity | What is inside (Week 1: avocado only) | lowercase name |
+| timestamp | Time of the reading | ISO 8601, UTC |
+| temperature | Temperature inside the container | degrees Celsius |
+| humidity | Humidity inside the container | percent (0 to 100) |
+| vibration | Vibration reading | g-force |
+| lat | Latitude of the container | decimal degrees |
+| lon | Longitude of the container | decimal degrees |
+
+Missing sensor values must be sent as null, never as 0 (not implemented yet, planned for Week 2).
+
+## 4. Snowflake
+
+- Database: ATMOSYNC
+- Schema: RAW
+- Raw table: one row per Kafka message, with the full JSON stored in a VARIANT column, plus a load timestamp.
+- Two roles: a loader role (writes raw data) and a read-only BI role (used by Superset).
+- Later layers (dbt staging, spoilage and arbitrage models) are added in Weeks 2 and 3.
 # AtmoSync – System Architecture
 
 ## 1. Project Overview
@@ -243,3 +286,45 @@ Dashboard setup and visualization are handled separately by the project team.
 **Project:** AtmoSync – Micro-Climate Arbitrage Analytics
 **Organization:** Infotact Solutions
 **Technology Stack:** Python, Apache Kafka, Docker, Snowflake, dbt Core, SQL and Apache Superset.
+- Python telemetry simulator
+- Kafka producer and consumer
+- Kafka telemetry topic
+- Snowflake database and RAW_EVENTS table
+- Kafka-to-Snowflake ingestion script
+- Snowflake loader and BI read-only roles
+- dbt Core project setup
+- dbt source configuration
+- Source freshness checks
+
+Further analytics transformations and dashboard development can be extended in subsequent project phases.
+
+## 7. End-to-End Workflow
+
+1. The simulator generates telemetry readings.
+2. The Kafka producer sends readings to container-telemetry.
+3. The Kafka-to-Snowflake loader consumes the messages.
+4. The loader inserts raw telemetry into ATMOSYNC.RAW.RAW_EVENTS.
+5. dbt checks source availability and freshness.
+6. The stored telemetry can be used for downstream analytics and visualization.
+
+## Update: Week 3 and Week 4 (BI and Alerts)
+
+### Spoilage arbitrage layer
+- dbt view spoilage_arbitrage (ATMOSYNC.RAW) joins sensor readings, shelf-life data and commodity prices.
+- It calculates remaining shelf life, spoilage risk (HIGH, MEDIUM, LOW), distance to the secondary market, price uplift and ARBITRAGE_STATUS.
+- Secondary market for avocado: Pune.
+
+### BI layer (Apache Superset)
+- Superset runs in Docker (container atmosync-superset, port 8088).
+- It reads Snowflake with the read-only role ATMOSYNC_BI_READONLY.
+- Dashboard 1, Container overview: temperature, humidity, vibration, raw events count, locations map, Container filter.
+- Dashboard 2, Arbitrage: containers with arbitrage opportunity, at-risk table, spoilage risk by container count, average price uplift, Recommended Reroute Destinations table, filters.
+- Both dashboards are Published.
+
+### Alert layer (Slack)
+- alerts/send_alerts.py reads rows with ARBITRAGE_STATUS = POTENTIAL_ARBITRAGE, takes the latest reading per container, and posts to Slack channel #atmosync-alerts through an Incoming Webhook.
+- A local memory file stops repeat alerts for the same container.
+- The webhook link and passwords are kept in .env, which is not in GitHub.
+
+### Updated data flow
+Python simulator -> Kafka -> Snowflake RAW -> dbt (staging, spoilage and arbitrage models) -> Superset dashboards and Slack alerts.

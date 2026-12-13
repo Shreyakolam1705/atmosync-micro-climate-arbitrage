@@ -228,3 +228,4 @@ atmosync_dbt/dbt_packages/
 
 # dbt personal credentials
 profiles.yml
+alerts/alerted_containers.json
