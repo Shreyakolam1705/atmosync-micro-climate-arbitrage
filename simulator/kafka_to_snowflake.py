@@ -38,6 +38,7 @@ logging.basicConfig(
 )
 
 TOPIC = "container-telemetry"
+
 BOOTSTRAP_SERVERS = os.getenv(
     "KAFKA_BOOTSTRAP_SERVERS",
     "localhost:9092"
@@ -65,6 +66,7 @@ try:
     )
 
     cursor = connection.cursor()
+
     logging.info("Connected to Snowflake successfully.")
 
     # Connect to Kafka
@@ -84,9 +86,12 @@ try:
     logging.info("Connected to Kafka.")
     logging.info("Listening for messages from topic: %s", TOPIC)
     logging.info("Batch size: %d", BATCH_SIZE)
+    logging.info("Duplicate protection enabled.")
     logging.info("Press Ctrl+C to stop.")
 
     while True:
+
+        # Read messages from Kafka
         records = consumer.poll(
             timeout_ms=1000,
             max_records=BATCH_SIZE
@@ -103,36 +108,79 @@ try:
             continue
 
         logging.info(
-            "Received %d messages from Kafka. Inserting into Snowflake...",
+            "Received %d messages from Kafka.",
             len(messages)
         )
 
-        # Convert messages into JSON strings
-        payloads = [
-            json.dumps(message.value)
+        # Prepare messages with Kafka metadata
+        rows = [
+            (
+                json.dumps(message.value),
+                message.topic,
+                message.partition,
+                message.offset
+            )
             for message in messages
         ]
 
-        # Build one INSERT statement for the entire batch
+        # Create SQL placeholders
         placeholders = ", ".join(
-            ["(%s)"] * len(payloads)
+            ["(%s, %s, %s, %s)"] * len(rows)
         )
 
+        # Flatten rows into SQL parameters
+        params = tuple(
+            value
+            for row in rows
+            for value in row
+        )
+
+        # Insert only Kafka messages not already stored
         insert_query = f"""
-            INSERT INTO RAW_EVENTS (RAW_PAYLOAD)
-            SELECT PARSE_JSON(column1)
-            FROM VALUES {placeholders}
+            MERGE INTO RAW_EVENTS AS target
+            USING (
+                SELECT
+                    PARSE_JSON(column1) AS RAW_PAYLOAD,
+                    column2::VARCHAR AS KAFKA_TOPIC,
+                    column3::NUMBER AS KAFKA_PARTITION,
+                    column4::NUMBER AS KAFKA_OFFSET
+                FROM VALUES {placeholders}
+            ) AS source
+
+            ON target.KAFKA_TOPIC = source.KAFKA_TOPIC
+            AND target.KAFKA_PARTITION = source.KAFKA_PARTITION
+            AND target.KAFKA_OFFSET = source.KAFKA_OFFSET
+
+            WHEN NOT MATCHED THEN
+                INSERT (
+                    RAW_PAYLOAD,
+                    KAFKA_TOPIC,
+                    KAFKA_PARTITION,
+                    KAFKA_OFFSET
+                )
+                VALUES (
+                    source.RAW_PAYLOAD,
+                    source.KAFKA_TOPIC,
+                    source.KAFKA_PARTITION,
+                    source.KAFKA_OFFSET
+                )
         """
 
-        # Insert the complete batch using one SQL request
-        cursor.execute(insert_query, tuple(payloads))
+        logging.info(
+            "Checking Kafka message metadata and inserting new records..."
+        )
 
-        # Commit Snowflake first, then Kafka offsets
+        # Execute Snowflake MERGE
+        cursor.execute(insert_query, params)
+
+        # Commit Snowflake first
         connection.commit()
+
+        # Commit Kafka offsets after Snowflake succeeds
         consumer.commit()
 
         logging.info(
-            "Successfully inserted %d messages into Snowflake.",
+            "Successfully processed %d Kafka messages.",
             len(messages)
         )
 
